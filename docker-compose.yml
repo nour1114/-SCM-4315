@@ -1,0 +1,42 @@
+
+services:
+  service-b:
+    image: scm-4315-service-b:1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile.service_b
+    container_name: scm-4315-service-b
+    ports:
+      - "50051:50051"
+    networks:
+      - scm-network
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import grpc; c=grpc.insecure_channel('localhost:50051'); grpc.channel_ready_future(c).result(timeout=3); c.close()"
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  service-a:
+    image: scm-4315-service-a:1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile.service_a
+    container_name: scm-4315-service-a
+    ports:
+      - "8000:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET first}
+      CREDIT_SERVICE_ADDRESS: service-b:50051
+    depends_on:
+      service-b:
+        condition: service_healthy
+    networks:
+      - scm-network
+
+networks:
+  scm-network:
+    driver: bridge

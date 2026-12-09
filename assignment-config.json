@@ -1,0 +1,27 @@
+{
+  "student_id": "2124314",
+  "assignment_number": 4315,
+  "project": "Cloud",
+  "service_a": "Allocation",
+  "service_b": "Compute Credits",
+  "namespace": "scm-4315",
+  "business_rules": {
+    "standard_instance_cost": 1,
+    "premium_instance_cost": 2,
+    "max_instances_per_allocation": 2
+  },
+  "resources": [
+    {
+      "id": "4315-R1",
+      "initial_capacity": 4335
+    },
+    {
+      "id": "4315-R2",
+      "initial_capacity": 4340
+    },
+    {
+      "id": "4315-R3",
+      "initial_capacity": 4345
+    }
+  ]
+}
