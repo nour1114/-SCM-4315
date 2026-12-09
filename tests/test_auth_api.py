@@ -106,3 +106,33 @@ def test_admin_can_reach_delete_endpoint(client):
 
     # 404 proves the request passed the admin authorization check.
     assert response.status_code == 404
+
+def test_grpc_failure_does_not_create_allocation(client, monkeypatch):
+    from services.service_a.grpc_client import CreditServiceError
+
+    def fail_reservation(*args, **kwargs):
+        raise CreditServiceError(
+            "UNAVAILABLE",
+            "gRPC service is unavailable",
+        )
+
+    monkeypatch.setattr(
+        main.credit_client,
+        "reserve_credits",
+        fail_reservation,
+    )
+
+    token = get_token(client, "user", "user123")
+
+    response = client.post(
+        "/allocations",
+        json={
+            "resource_id": "4315-R1",
+            "instance_type": "standard",
+            "instance_count": 1,
+        },
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 503
+    assert len(allocations) == 0
