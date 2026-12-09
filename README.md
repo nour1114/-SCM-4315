@@ -1,4 +1,3 @@
-
 # SCM-4315 | Cloud Allocation / Compute Credits
 
 Individual Software Configuration Management assignment.
@@ -42,7 +41,7 @@ Built with FastAPI.
 Responsibilities:
 - Manage allocation transactions.
 - Expose REST API endpoints.
-- Provide SOAP 1.1 availability endpoint and WSDL.
+- Provide a SOAP 1.1 availability endpoint and WSDL.
 - Manage WebSocket subscriptions and notifications.
 - Authenticate users using JWT.
 - Communicate with Service B through gRPC.
@@ -62,7 +61,7 @@ Responsibilities:
 
 Service A communicates with Service B using gRPC for availability checks and capacity changes.
 
-The system also exposes:
+The system exposes:
 - REST API
 - SOAP 1.1
 - WebSocket
@@ -96,9 +95,10 @@ These credentials are for assignment demonstration only.
 - WebSockets
 - JWT
 - pytest
-- Docker (planned)
-- Kubernetes (planned)
-- CI/CD automation (planned)
+- Docker
+- Docker Compose
+- Kubernetes
+- PowerShell CI/CD automation
 
 ## Project Structure
 
@@ -106,13 +106,19 @@ These credentials are for assignment demonstration only.
 SCM-4315/
 ├── clients/
 ├── docs/
+├── k8s/
+├── logs/
 ├── proto/
 ├── services/
 │   ├── service_a/
 │   └── service_b/
 ├── tests/
-├── assignment-config.json
+├── Dockerfile.service_a
+├── Dockerfile.service_b
+├── docker-compose.yml
+├── deploy.ps1
 ├── requirements.txt
+├── assignment-config.json
 └── README.md
 ```
 
@@ -141,7 +147,7 @@ The JWT secret must be configured in the terminal running Service A and in any t
 
 Never commit the actual secret.
 
-## Running the Services
+## Running the Services Locally
 
 ### 1. Start Service B
 
@@ -186,6 +192,131 @@ WebSocket endpoint:
 ws://127.0.0.1:8000/ws
 ```
 
+## Docker Deployment
+
+Dockerfiles are provided separately for both services.
+
+Build and run the services using Docker Compose:
+
+```powershell
+$env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(48))"
+docker compose up --build
+```
+
+The services communicate through the Docker Compose network.
+
+To stop the containers:
+
+```powershell
+docker compose down
+```
+
+## Kubernetes Deployment
+
+The Kubernetes manifests are located in the `k8s/` directory.
+
+The deployment uses:
+- Namespace: `scm-4315`
+- Service A Deployment and ClusterIP Service
+- Service B Deployment and ClusterIP Service
+- Kubernetes Secret for the JWT signing key
+
+Create the namespace:
+
+```powershell
+kubectl apply -f k8s/namespace.yaml
+```
+
+Create the JWT secret:
+
+```powershell
+$env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+kubectl create secret generic scm-4315-secrets `
+  --from-literal=JWT_SECRET="$env:JWT_SECRET" `
+  -n scm-4315
+```
+
+Apply the Kubernetes resources:
+
+```powershell
+kubectl apply -f k8s/service-b-service.yaml
+kubectl apply -f k8s/service-b-deployment.yaml
+kubectl apply -f k8s/service-a-service.yaml
+kubectl apply -f k8s/service-a-deployment.yaml
+```
+
+Check deployment status:
+
+```powershell
+kubectl get pods -n scm-4315
+kubectl get services -n scm-4315
+```
+
+Access Service A locally using port forwarding:
+
+```powershell
+kubectl port-forward service/service-a 8000:8000 -n scm-4315
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000
+```
+
+## CI/CD Automation
+
+A PowerShell deployment script is provided:
+
+```text
+deploy.ps1
+```
+
+Run the pipeline from the project root:
+
+```powershell
+.\deploy.ps1
+```
+
+The script automatically:
+
+1. Runs the pytest test suite.
+2. Builds versioned Docker images for Service A and Service B.
+3. Checks Kubernetes cluster availability.
+4. Verifies that the required Kubernetes Secret exists.
+5. Applies Kubernetes manifests.
+6. Updates both Kubernetes Deployments with the newly built images.
+7. Waits for successful Kubernetes rollouts.
+8. Displays the final Pod status.
+9. Saves an execution log under `logs/`.
+
+The pipeline stops if a command fails.
+
+### Successful Pipeline Execution
+
+Verified execution:
+
+- Automated tests: 32 passed.
+- Service B Docker image: built successfully.
+- Service A Docker image: built successfully.
+- Kubernetes manifests: applied successfully.
+- Service B rollout: successful.
+- Service A rollout: successful.
+- Final Pods: both Running, 1/1 Ready.
+
+Verified image version:
+
+```text
+20261210-002101
+```
+
+Execution log:
+
+```text
+logs/cicd-20261210-002101.log
+```
+
 ## Testing
 
 Run the complete automated test suite:
@@ -194,7 +325,18 @@ Run the complete automated test suite:
 python -m pytest -v
 ```
 
-The tests cover authentication, authorization, validation, business rules, Service B logic, gRPC-related behavior, and WebSocket behavior.
+The automated tests cover:
+
+- JWT token validation and expiration.
+- REST authentication and authorization.
+- Role-based access restrictions.
+- Resource and allocation validation.
+- Credit reservation and adjustment.
+- Insufficient capacity handling.
+- Duplicate release prevention.
+- Failed operations leaving state unchanged.
+- Service error handling.
+- WebSocket authentication and subscriptions.
 
 REST, SOAP, gRPC, and WebSocket integration scenarios have also been tested manually.
 
@@ -207,14 +349,17 @@ REST, SOAP, gRPC, and WebSocket integration scenarios have also been tested manu
 - [x] JWT authentication and role-based authorization
 - [x] SOAP 1.1 endpoint and WSDL
 - [x] WebSocket subscriptions and transaction notifications
-- [x] Automated tests for implemented functionality
-- [ ] Dockerfiles and container deployment
-- [ ] Kubernetes deployment and services
-- [ ] CI/CD automation
-- [ ] Final integration testing and documentation
+- [x] Automated tests
+- [x] Dockerfiles and Docker Compose deployment
+- [x] Kubernetes Deployments and Services
+- [x] Kubernetes Secret configuration
+- [x] PowerShell CI/CD automation
+- [x] Successful automated pipeline execution
+- [ ] Final integration review and submission evidence
 
 ## Security Notes
 
-- JWT secrets are provided through environment variables.
-- Do not commit real credentials or secrets.
+- JWT secrets are provided through environment variables or Kubernetes Secrets.
+- Never commit real credentials or secrets.
 - Demo credentials are intended only for local assignment testing.
+- The demo credentials should be replaced with a proper credential-management mechanism in a production environment.
