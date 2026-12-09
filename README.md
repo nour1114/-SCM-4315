@@ -1,4 +1,4 @@
-# SCM-4315 | Cloud Allocation / Compute Credits
+﻿# SCM-4315 | Cloud Allocation / Compute Credits
 
 Individual Software Configuration Management assignment.
 
@@ -104,22 +104,22 @@ These credentials are for assignment demonstration only.
 
 ```text
 SCM-4315/
-├── clients/
-├── docs/
-├── k8s/
-├── logs/
-├── proto/
-├── services/
-│   ├── service_a/
-│   └── service_b/
-├── tests/
-├── Dockerfile.service_a
-├── Dockerfile.service_b
-├── docker-compose.yml
-├── deploy.ps1
-├── requirements.txt
-├── assignment-config.json
-└── README.md
+â”œâ”€â”€ clients/
+â”œâ”€â”€ docs/
+â”œâ”€â”€ k8s/
+â”œâ”€â”€ logs/
+â”œâ”€â”€ proto/
+â”œâ”€â”€ services/
+â”‚   â”œâ”€â”€ service_a/
+â”‚   â””â”€â”€ service_b/
+â”œâ”€â”€ tests/
+â”œâ”€â”€ Dockerfile.service_a
+â”œâ”€â”€ Dockerfile.service_b
+â”œâ”€â”€ docker-compose.yml
+â”œâ”€â”€ deploy.ps1
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ assignment-config.json
+â””â”€â”€ README.md
 ```
 
 ## Setup
@@ -297,7 +297,7 @@ The pipeline stops if a command fails.
 
 Verified execution:
 
-- Automated tests: 32 passed.
+- Automated tests: 33 passed.
 - Service B Docker image: built successfully.
 - Service A Docker image: built successfully.
 - Kubernetes manifests: applied successfully.
@@ -314,7 +314,7 @@ Verified image version:
 Execution log:
 
 ```text
-logs/cicd-20261210-002101.log
+logs/cicd-successful-run.txt
 ```
 
 ## Testing
