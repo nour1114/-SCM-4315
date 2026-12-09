@@ -1,0 +1,84 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261210002101
+Username: NOURS-LENOVO-TH\noure
+RunAs User: NOURS-LENOVO-TH\noure
+Configuration Name: 
+Machine: NOURS-LENOVO-TH (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\noure\AppData\Local\Programs\Microsoft VS Code\69047191fc\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 28224
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== SCM-4315 CI/CD Pipeline ===
+Version: 20261210-002101
+
+=== STEP 1: RUN TESTS ===
+
+>>> python -m pytest -v
+
+
+=== STEP 2: BUILD DOCKER IMAGES ===
+
+>>> docker build -f Dockerfile.service_b -t scm-4315-service-b:20261210-002101 .
+
+
+>>> docker build -f Dockerfile.service_a -t scm-4315-service-a:20261210-002101 .
+
+
+=== STEP 3: CHECK KUBERNETES ===
+
+>>> kubectl cluster-info
+
+
+>>> kubectl get secret scm-4315-secrets -n scm-4315
+
+
+=== STEP 4: APPLY MANIFESTS ===
+
+>>> kubectl apply -f k8s/namespace.yaml
+
+
+>>> kubectl apply -f k8s/service-b-service.yaml
+
+
+>>> kubectl apply -f k8s/service-b-deployment.yaml
+
+
+>>> kubectl apply -f k8s/service-a-service.yaml
+
+
+>>> kubectl apply -f k8s/service-a-deployment.yaml
+
+
+=== STEP 5: UPDATE DEPLOYMENTS ===
+
+>>> kubectl set image deployment/service-b service-b=scm-4315-service-b:20261210-002101 -n scm-4315
+
+
+>>> kubectl set image deployment/service-a service-a=scm-4315-service-a:20261210-002101 -n scm-4315
+
+
+=== STEP 6: VERIFY DEPLOYMENT ===
+
+>>> kubectl rollout status deployment/service-b -n scm-4315 --timeout=180s
+
+
+>>> kubectl rollout status deployment/service-a -n scm-4315 --timeout=180s
+
+
+>>> kubectl get pods -n scm-4315 -o wide
+
+
+=== PIPELINE COMPLETED SUCCESSFULLY ===
+Log saved to: D:\nour's things\Config\SCM-4315-starter\SCM-4315\logs\cicd-20261210-002101.log
+**********************
+Windows PowerShell transcript end
+End time: 20261210002210
+**********************
